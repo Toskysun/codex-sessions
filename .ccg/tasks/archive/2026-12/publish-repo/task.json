@@ -1,0 +1,12 @@
+{
+  "id": "publish-repo",
+  "createdAt": "2026-12-13T13:48:11.811149Z",
+  "status": "completed",
+  "currentPhase": "completed",
+  "title": "Publish public repository",
+  "branch": "main",
+  "nextAction": null,
+  "complexity": "S",
+  "risk": "medium",
+  "domain": "git"
+}
