@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" class="win">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Codex Sessions</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="magpie.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="accounts.js" defer></script>
+</head>
+<body class="cs-app window" data-page="sessions">
+  <aside class="cs-sidebar">
+    <div class="cs-brand"><img class="cs-brand-icon" src="logo.svg" width="28" height="28" alt=""><div><strong>Codex Sessions</strong><small>会话与账号</small></div></div>
+    <nav class="cs-nav" aria-label="主导航">
+      <button id="tab-preview" class="active" title="会话" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12v9H9l-4 3v-3H4z"/></svg><span>会话</span><em id="nav-count">0</em></button>
+      <button id="tab-projects" title="项目"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5h5l2 2h8v9h-15z"/></svg><span>项目</span><em id="nav-project-count">0</em></button>
+      <button id="tab-accounts" title="账号"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3"/><path d="M4 17v-2a6 6 0 0 1 12 0v2"/></svg><span>账号</span><em id="nav-account-count">—</em></button>
+    </nav>
+    <div class="cs-sidebar-bottom"><div class="cs-local"><i></i>本地工作区</div><p>凭据加密保存在本机</p></div>
+  </aside>
+  <div class="cs-shell">
+    <header class="cs-titlebar">
+      <div class="cs-title"><h1 id="heading">会话</h1><span id="page-name" class="sr-only">会话</span><p id="page-description">选择、预览与转换会话</p></div>
+      <div class="cs-tools">
+        <button id="theme" class="cs-icon-button" title="切换深浅主题" aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 11.3A6.7 6.7 0 0 1 8.7 3.5a6.7 6.7 0 1 0 7.8 7.8Z"/></svg></button>
+        <button id="refresh" class="cs-icon-button" title="刷新会话" aria-label="刷新会话"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 9a6 6 0 1 0-1.5 5M16 3v6h-6"/></svg></button>
+      </div>
+    </header>
+    <main class="cs-main">
+      <div id="session-location" class="cs-location"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5h5l2 2h8v9h-15z"/></svg><span id="home">正在读取会话目录…</span></div>
+      <div id="project-context" class="cs-project-context" hidden><button id="project-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m11 5-5 5 5 5M6 10h10"/></svg>全部项目</button><span class="cs-project-divider" aria-hidden="true">/</span><strong id="project-name"></strong><span id="project-path"></span></div>
+      <details id="scan-warnings" class="cs-scan-warnings" hidden><summary id="scan-warning-summary">扫描提示</summary><pre id="scan-warning-details"></pre></details>
+      <section id="projects-workspace" class="cs-projects-workspace" hidden aria-label="项目库">
+        <div class="cs-project-toolbar"><label class="cs-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg><input id="project-search" type="search" placeholder="搜索项目名称或路径…" aria-label="搜索项目"></label><span id="project-count" role="status"></span><select id="project-sort" aria-label="项目排序"><option value="recent">最近活动</option><option value="name">项目名称</option><option value="count">会话数量</option></select></div>
+        <div class="cs-project-columns" aria-hidden="true"><span>项目 / 工作目录</span><span>会话</span><span>最近活动</span></div>
+        <div id="project-list" class="cs-project-list" aria-label="项目列表"></div>
+      </section>
+      <div id="session-workspace" class="cs-workspace">
+        <section class="library" aria-label="会话库">
+          <div class="cs-list-toolbar"><label class="cs-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg><input id="search" type="search" placeholder="搜索会话…" aria-label="搜索会话"></label><span id="count"></span></div>
+          <div class="filters"><select id="provider" aria-label="筛选 provider"><option value="">全部 provider</option></select><select id="archive" aria-label="归档筛选"><option value="">全部会话</option><option value="normal">未归档</option><option value="archived">已归档</option></select></div>
+          <div class="quick"><span>最近</span><div class="cs-segments"><button data-recent="5">5 条</button><button data-recent="10">10 条</button><button data-recent="20">20 条</button></div><button id="clear" class="cs-text-button">清空选择</button></div>
+          <div class="cs-list-label"><span>对话</span><span>最近活动 ↓</span></div>
+          <div class="cs-list-scroll"><div id="list" aria-label="会话列表"></div><button id="more" hidden>加载更多</button></div>
+        </section>
+        <section class="detail" aria-label="会话预览">
+          <div class="cs-detail-bar"><span>会话预览</span><span class="cs-key-hint">只读</span></div>
+          <div id="preview"><div class="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="9" width="32" height="25" rx="5"/><path d="m15 34-3 7 12-7M16 18h16M16 25h10"/></svg><h2>打开一段对话</h2><p>点击左侧会话查看内容<br>勾选后，可转换到其他 provider</p></div></div>
+        </section>
+      </div>
+      <section id="accounts-workspace" class="cs-accounts-workspace" hidden aria-label="账号库">
+        <div class="cs-account-toolbar">
+          <div class="cs-account-total"><strong>全部账号</strong><span id="accounts-count">0 个账号</span></div>
+          <div class="actions"><button id="account-refresh-all">全部刷新</button><button id="account-save-current">保存当前账号</button><button id="account-import" class="primary">批量导入 JSON</button><input id="account-files" type="file" accept=".json,application/json" multiple hidden></div>
+        </div>
+        <div class="cs-current-account"><div class="cs-current-identity"><span class="cs-account-label"><i></i>当前账号</span><strong id="account-current">正在读取…</strong><span id="account-path"></span></div><button id="account-undo" disabled>撤销上次切换</button></div>
+        <p id="account-warning" class="cs-account-warning" hidden></p>
+        <div class="cs-account-filters">
+          <label class="cs-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.5 12.5 4 4"/></svg><input id="account-search" type="search" placeholder="搜索名称或邮箱…" aria-label="搜索账号"></label>
+          <select id="account-filter" aria-label="筛选账号类型"><option value="">全部类型</option><option value="ChatGPT">ChatGPT</option><option value="API Key">API Key</option></select>
+          <span id="account-refresh-state" role="status"></span>
+          <label class="cs-auto-refresh"><input id="account-auto-refresh" type="checkbox">每 10 分钟刷新</label>
+        </div>
+        <div id="accounts-list" class="cs-account-list"></div>
+        <div class="cs-account-footnote"><span>额度按账号独立查询 · 切换后重新打开 Codex</span><span id="account-timezone"></span></div>
+      </section>
+    </main>
+    <footer id="conversion-bar"><div class="cs-selection"><span class="cs-selection-dot"></span><strong id="selected">已选 0 条</strong><span class="cs-footer-note">仅转换所选会话</span></div><div class="actions"><label for="target">目标 provider</label><select id="target" aria-label="目标 provider"><option value="openai">openai</option><option value="custom" selected>custom</option></select><button id="convert" class="primary" disabled>转换所选 <span>→</span></button></div></footer>
+  </div>
+  <aside id="status" role="status" hidden></aside>
+  <dialog id="confirm"><div class="cs-dialog-mark" aria-hidden="true">⇄</div><h2>转换所选会话</h2><p id="confirm-text"></p><p class="muted">对话内容会保留，转换后可在目标 provider 中继续。请先关闭正在使用的会话；最近一分钟写入的文件会跳过。</p><div class="actions"><button id="cancel">取消</button><button id="proceed" class="primary">确认转换</button></div></dialog>
+  <dialog id="account-rename-dialog"><h2>重命名账号</h2><label for="account-name">账号名称</label><input id="account-name" maxlength="80" autocomplete="off"><div class="actions"><button id="account-rename-cancel">取消</button><button id="account-rename-save" class="primary">保存</button></div></dialog>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/dist/
+/.go-cache/
+/node_modules/
+/test-results/
+*.exe
+
+/artifacts/

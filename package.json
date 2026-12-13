@@ -1,0 +1,9 @@
+{
+  "name": "codex-sessions-ui-tests",
+  "private": true,
+  "scripts": {
+    "icons": "node scripts/generate-icons.cjs",
+    "test": "node --test tests/ui.test.cjs tests/projects.test.cjs tests/accounts.test.cjs tests/quota.test.cjs"
+  },
+  "devDependencies": { "playwright": "1.56.1" }
+}

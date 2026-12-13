@@ -1,0 +1,2 @@
+// Wails loads the main window icon from resource group 3.
+3 ICON "app.ico"

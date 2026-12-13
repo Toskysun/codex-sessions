@@ -1,0 +1,17 @@
+# Account persistence
+
+Source of truth: encrypted accounts.vault, independent from the active Codex auth.json. A per-manager mutex plus a data-directory LockFileEx guard reads and writes across processes. Missing vault means empty; unreadable, corrupt or undecryptable vault fails closed.
+
+Import preserves raw bytes and deduplicates using an internal identity digest. JWT claims are unverified display hints. Public listings omit raw credentials and the digest. The web layer bounds streaming uploads before import.
+
+Each successful import result includes the saved account's public ID, including duplicate results. The UI refreshes only imported or updated IDs after the batch completes; skipped and failed files do not trigger quota requests.
+
+RefreshUsage reads one saved ChatGPT account via the fixed HTTPS usage endpoint. A per-account file lock covers the query and any OAuth rotation; the general vault lock covers only short disk operations. The active auth.json takes precedence if it has newer same-identity credentials. Expired access tokens or one unauthorized response trigger a refresh when possible. A dispatched renewal completes despite request cancellation and persists rotated credentials before retrying usage. A briefly contended vault lock is retried so another window's write does not discard the rotation. Imported credentials replaced during the query fail the compare-and-swap check; deleted accounts are never resurrected. The active file is replaced only if its bytes still match the source; unrelated fields are preserved with sjson.
+
+Successful quota readings and last attempts have separate timestamps. Errors retain the prior reading and set a sanitized error; 429 responses record Retry-After. Window kinds derive from the returned duration rather than primary/secondary order; missing percentages remain null and missing windows remain absent. The UI never infers a replenished quota from an elapsed reset timestamp. API keys are explicitly unsupported for subscription windows. Cached usage remains inside the DPAPI vault and survives restarts.
+
+HTTP clients enforce response size and time limits, refuse redirects, and never expose upstream bodies or tokens in errors. Environment proxies are preferred, with Windows Internet Options' manual proxy as a fallback; bypass lists and loopback remain direct. PAC scripts are not evaluated. TLS validation remains enabled. Proxy settings are trusted local-user configuration. The desktop server counts in-flight refreshes during shutdown so rotation can finish saving. The preexisting small compare/write race with other Codex processes remains; they do not share this app's file lock.
+
+Activation saves the current file's freshest contents and a home-scoped snapshot into the encrypted vault, rechecks the active bytes, then atomically replaces auth.json using a same-directory temporary file. Same-identity activation preserves current refreshed credentials. Undo can restore a snapshot or the original absence of the file; deletion removes a library entry only.
+
+DPAPI binds the vault to its Windows user. The active file must remain readable by Codex, so it is ordinary JSON. Files and directory state are trusted within the local user's permission boundary; symbolic-link files are refused. Outside Codex writes cannot participate in this process's lock, hence the UI asks users to close Codex before switching. Account storage is unsupported on non-Windows platforms rather than falling back to plaintext.
