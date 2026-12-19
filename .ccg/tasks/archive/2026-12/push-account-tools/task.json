@@ -1,0 +1,12 @@
+{
+  "id": "push-account-tools",
+  "nextAction": "Archived",
+  "status": "completed",
+  "domain": "git",
+  "complexity": "S",
+  "title": "提交推送独立运行、通知与进程管理",
+  "createdAt": "2026-12-19T06:32:07.9363099Z",
+  "branch": "main",
+  "risk": "low",
+  "currentPhase": "completed"
+}
