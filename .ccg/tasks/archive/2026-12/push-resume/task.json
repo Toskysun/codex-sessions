@@ -1,0 +1,12 @@
+{
+  "nextAction": "Archived",
+  "risk": "low",
+  "branch": "main",
+  "domain": "git",
+  "currentPhase": "completed",
+  "status": "completed",
+  "createdAt": "2026-12-19T06:10:30.9756292Z",
+  "title": "提交并推送会话恢复功能",
+  "id": "push-resume",
+  "complexity": "S"
+}
