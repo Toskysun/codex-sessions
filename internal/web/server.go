@@ -77,6 +77,23 @@ func (s *Server) Handler() http.Handler {
 		}
 		reply(w, out)
 	})
+	mux.HandleFunc("POST /api/resume", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			ID string `json:"id"`
+		}
+		if !decode(w, r, &body) {
+			return
+		}
+		out, err := s.Store.Preview(r.Context(), body.ID)
+		if err == nil {
+			err = launchResume(s.Store.Home, out.Session.Cwd, out.Session.ID)
+		}
+		if err != nil {
+			problem(w, 400, err.Error())
+			return
+		}
+		reply(w, map[string]bool{"ok": true})
+	})
 	mux.HandleFunc("POST /api/convert", s.convert)
 	mux.HandleFunc("GET /api/job", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()

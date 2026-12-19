@@ -78,7 +78,13 @@ body.cs-app {
 .cs-state { color: var(--amber); font-size: 9px; }
 .cs-app #more { display: block; width: calc(100% - 24px); margin: 12px; background: var(--pill); border-radius: 5px; padding: 7px; color: var(--fg-2); font-size: 11px; }
 .detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--card); }
-.cs-detail-bar { display: flex; align-items: center; justify-content: space-between; height: 40px; flex: none; border-bottom: 1px solid var(--line-2); padding: 0 20px; font-size: 11px; font-weight: 500; }
+.cs-detail-bar { display: flex; align-items: center; justify-content: space-between; height: 48px; flex: none; border-bottom: 1px solid var(--line-2); padding: 0 16px; font-size: 12px; font-weight: 500; }
+#resume-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 80px; padding: 0 9px; border-radius: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#resume-actions svg { width: 16px; height: 16px; stroke-width: 1.8; }
+#resume-copy { color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+#resume-copy:hover { background: color-mix(in srgb, var(--accent) 20%, var(--card)); }
+#resume-open { color: var(--accent-fg); background: var(--accent); }
+#resume-open:hover:enabled { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); }
 .cs-key-hint { font-size: 9px; font-weight: 400; color: var(--ctl-fg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
 #preview { flex: 1; min-height: 0; overflow: auto; padding: 0 24px; user-select: text; scrollbar-width: thin; }
 .empty { min-height: 200px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--ctl-fg); }

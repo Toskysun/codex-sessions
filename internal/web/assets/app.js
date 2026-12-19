@@ -62,6 +62,7 @@ function scopeSessions() {
   return sessionScope === null ? sessions : projects.get(sessionScope)?.sessions || [];
 }
 function resetPreview() {
+  $('resume-actions').hidden = true;
   focused = '';
   previewVersion++;
   $('preview').replaceChildren(emptyPreview.cloneNode(true));
@@ -207,6 +208,7 @@ async function load() {
   } catch (error) { notice(error.message); }
 }
 async function preview(id) {
+  $('resume-actions').hidden = true;
   focused = id; render();
   const version = ++previewVersion;
   $('preview').textContent = '正在读取预览…';
@@ -216,6 +218,30 @@ async function preview(id) {
     const head = el('div', undefined, 'preview-head');
     head.append(el('h2', data.session.title), el('p', data.session.id), el('p', data.session.cwd));
     $('preview').replaceChildren(head);
+    if (/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id)) {
+      const copy = $('resume-copy'), open = $('resume-open');
+      const command = 'codex resume ' + id;
+      copy.title = command;
+      const label = copy.querySelector('span');
+      label.textContent = '复制';
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(command);
+          if (version === previewVersion) label.textContent = '已复制';
+        } catch {
+          notice('剪贴板不可用，请手动复制：\n' + command);
+        }
+      };
+      open.disabled = !data.session.cwd;
+      open.title = open.disabled ? '未记录工作目录' : '在 PowerShell 7 中恢复会话：' + data.session.cwd;
+      open.onclick = async () => {
+        open.disabled = true;
+        try { await api('resume', { id }); }
+        catch (error) { notice(error.message); }
+        finally { if (version === previewVersion) open.disabled = false; }
+      };
+      $('resume-actions').hidden = false;
+    }
     for (const m of data.messages) {
       const message = el('article', undefined, 'message');
       message.append(el('strong', m.role === 'user' ? '你' : 'Codex'), el('pre', m.text));

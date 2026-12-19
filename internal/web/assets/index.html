@@ -46,7 +46,13 @@
           <div class="cs-list-scroll"><div id="list" aria-label="会话列表"></div><button id="more" hidden>加载更多</button></div>
         </section>
         <section class="detail" aria-label="会话预览">
-          <div class="cs-detail-bar"><span>会话预览</span><span class="cs-key-hint">只读</span></div>
+          <div class="cs-detail-bar">
+            <span>会话预览 <span class="cs-key-hint">只读</span></span>
+            <div class="actions" id="resume-actions" hidden>
+              <button id="resume-copy" title="复制恢复命令"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1v1"/></svg><span>复制</span></button>
+              <button id="resume-open" title="在会话目录打开 PowerShell 7 并恢复会话"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="m5 7 3 3-3 3m5 0h5"/></svg>直达</button>
+            </div>
+          </div>
           <div id="preview"><div class="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="9" width="32" height="25" rx="5"/><path d="m15 34-3 7 12-7M16 18h16M16 25h10"/></svg><h2>打开一段对话</h2><p>点击左侧会话查看内容<br>勾选后，可转换到其他 provider</p></div></div>
         </section>
       </div>

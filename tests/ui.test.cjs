@@ -20,6 +20,13 @@ test('default empty selection, pagination, scoped selection, preview and continu
  await page.locator('#target').selectOption('openai');assert.equal(await page.locator('#target').inputValue(),'openai');await page.locator('#target').selectOption('custom');
  await page.locator('[data-recent="5"]').click();assert.equal(await page.locator('#list input[type=checkbox]:checked').count(),5);
  await page.locator('#search').fill('session-124');await page.locator('[data-recent="5"]').click();assert.equal(await page.locator('#selected').textContent(),'已选 1 条');await page.locator('.session').click();await page.getByText('Test preview message',{exact:true}).waitFor();
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value}}}));
+ await page.click('#resume-copy');
+ assert.equal(await page.evaluate(()=>window.copied),'codex resume session-124');
+ await page.route('**/api/resume',route=>route.fulfill({json:{ok:true}}));
+ const request=page.waitForRequest('**/api/resume');
+ await page.click('#resume-open');
+ assert.deepEqual((await request).postDataJSON(),{id:'session-124'});
  await page.locator('#convert').click();await page.locator('#proceed').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('已完成'));
  assert.match(fs.readFileSync(path.join(home,'sessions','124.jsonl'),'utf8'),/"model_provider":"custom"/);assert.match(fs.readFileSync(path.join(home,'sessions','0.jsonl'),'utf8'),/"model_provider":"openai"/);
  const continued=JSON.stringify({type:'response_item',payload:{type:'message',role:'assistant',content:[{text:'Continued after changing provider'}]}})+'\n';
