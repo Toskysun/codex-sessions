@@ -60,6 +60,7 @@ function refreshDueAccounts() {
   enqueueAccountRefresh((accountState?.accounts || []).filter(needsQuotaRefresh).map(a => a.id));
 }
 function accountControls() {
+  $('stop-codex').disabled = accountBusy;
   const pending = accountRefreshing.size + accountQueue.size;
   $('account-import').disabled = $('account-files').disabled = accountBusy;
   $('account-save-current').disabled = accountBusy || !accountState?.current;
@@ -279,6 +280,27 @@ async function accountAction(action, body = {}) {
 }
 $('tab-accounts').onclick = () => loadAccounts();
 $('account-import').onclick = () => $('account-files').click();
+$('stop-codex').onclick = () => $('stop-dialog').showModal();
+$('stop-cancel').onclick = () => $('stop-dialog').close();
+$('stop-confirm').onclick = async () => {
+  $('stop-dialog').close();
+  if (accountBusy) return;
+  accountBusy = true;
+  accountControls();
+  $('stop-codex').textContent = '正在结束…';
+  try {
+    const result = await api('codex/stop', { confirm: true });
+    const summary = `已结束 ${result.stopped} 个进程，保留 ${result.protected} 个独立进程。`;
+    if (result.failed) notice(summary + `另有 ${result.failed} 个进程无法检查或结束，请查看任务管理器。`);
+    else notice(result.stopped || result.protected ? summary : '没有需要结束的 Codex 进程。', 'success');
+  } catch (error) { notice(error.message); }
+  finally {
+    $('stop-codex').textContent = '结束 Codex 进程';
+    accountBusy = false;
+    accountControls();
+    drainAccountRefresh();
+  }
+};
 $('account-save-current').onclick = () => accountAction('save-current');
 $('account-refresh-all').onclick = refreshAllAccounts;
 $('account-search').oninput = drawAccounts;

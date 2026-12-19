@@ -20,6 +20,19 @@ test('account batch import, rename, switch, undo and credential privacy',async()
   await page.route('**/api/accounts/refresh', route => route.fulfill({json:{id:route.request().postDataJSON().id,usage:{status:'ready',plan:'plus',checked_at:new Date().toISOString(),fetched_at:new Date().toISOString(),windows:[{kind:'five_hour',label:'5 小时额度',used_percent:32,limit_seconds:18000,resets_at:new Date(Date.now()+7200000).toISOString()},{kind:'weekly',label:'周额度',used_percent:71,limit_seconds:604800,resets_at:new Date(Date.now()+172800000).toISOString()}]}}}));
   const errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
   await page.goto(url);await page.locator('#tab-accounts').click();await page.getByText('personal@example.test · 尚未保存到账号库',{exact:true}).waitFor();
+  let stops=0;
+  await page.route('**/api/codex/stop',route=>{
+    stops++;
+    assert.deepEqual(route.request().postDataJSON(),{confirm:true});
+    return route.fulfill({json:{stopped:3,protected:1,failed:0}});
+  });
+  await page.click('#stop-codex');
+  await page.click('#stop-cancel');
+  assert.equal(stops,0);
+  await page.click('#stop-codex');
+  await page.click('#stop-confirm');
+  await page.getByText('已结束 3 个进程，保留 1 个独立进程。',{exact:true}).waitFor();
+  assert.equal(stops,1);
   await page.locator('#account-save-current').click();await page.locator('.cs-account-row').waitFor();
   const work=auth('work@example.test','account-b','SECRET_B'),spare=auth('spare@example.test','account-c','SECRET_C');
   await page.locator('#account-files').setInputFiles([
@@ -40,6 +53,8 @@ test('account batch import, rename, switch, undo and credential privacy',async()
   const renamed=page.locator('.cs-account-row').filter({has:page.getByText('工作账号',{exact:true})});await renamed.getByRole('button',{name:'切换到此账号',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#account-current').textContent==='工作账号');
   assert.deepEqual(fs.readFileSync(path.join(home,'auth.json')),work);
+  assert.match(await page.locator('#status').innerText(), /账号已切换/);
+  await page.locator('#status').waitFor({state:'hidden',timeout:6500});
   await page.locator('#account-undo').click();await page.waitForFunction(()=>document.querySelector('#account-current').textContent==='personal@example.test');
   assert.deepEqual(fs.readFileSync(path.join(home,'auth.json')),refreshed);
   await page.locator('.cs-account-row').filter({has:page.getByText('Spare',{exact:true})}).getByRole('button',{name:'删除',exact:true}).click();
@@ -52,5 +67,3 @@ test('account batch import, rename, switch, undo and credential privacy',async()
   assert.deepEqual(errors,[]);
  } finally {if(browser)await browser.close();child.kill();}
 });
-  assert.match(await page.locator('#status').innerText(), /账号已切换/);
-  await page.locator('#status').waitFor({state:'hidden',timeout:6500});

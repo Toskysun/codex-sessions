@@ -60,7 +60,7 @@
       <section id="accounts-workspace" class="cs-accounts-workspace" hidden aria-label="账号库">
         <div class="cs-account-toolbar">
           <div class="cs-account-total"><strong>全部账号</strong><span id="accounts-count">0 个账号</span></div>
-          <div class="actions"><button id="account-refresh-all">全部刷新</button><button id="account-save-current">保存当前账号</button><button id="account-import" class="primary">批量导入 JSON</button><input id="account-files" type="file" accept=".json,application/json" multiple hidden></div>
+          <div class="actions"><button id="stop-codex" title="保留 --no-daemon 独立会话">结束 Codex 进程</button><button id="account-refresh-all">全部刷新</button><button id="account-save-current">保存当前账号</button><button id="account-import" class="primary">批量导入 JSON</button><input id="account-files" type="file" accept=".json,application/json" multiple hidden></div>
         </div>
         <div class="cs-current-account"><div class="cs-current-identity"><span class="cs-account-label"><i></i>当前账号</span><strong id="account-current">正在读取…</strong><span id="account-path"></span></div><button id="account-undo" disabled>撤销上次切换</button></div>
         <p id="account-warning" class="cs-account-warning" hidden></p>
@@ -83,5 +83,13 @@
   </aside>
   <dialog id="confirm"><div class="cs-dialog-mark" aria-hidden="true">⇄</div><h2>转换所选会话</h2><p id="confirm-text"></p><p class="muted">对话内容会保留，转换后可在目标 provider 中继续。请先关闭正在使用的会话；最近一分钟写入的文件会跳过。</p><div class="actions"><button id="cancel">取消</button><button id="proceed" class="primary">确认转换</button></div></dialog>
   <dialog id="account-rename-dialog"><h2>重命名账号</h2><label for="account-name">账号名称</label><input id="account-name" maxlength="80" autocomplete="off"><div class="actions"><button id="account-rename-cancel">取消</button><button id="account-rename-save" class="primary">保存</button></div></dialog>
+  <dialog id="stop-dialog" aria-labelledby="stop-title" aria-describedby="stop-details">
+    <h2 id="stop-title">结束所有普通 Codex 进程？</h2>
+    <div id="stop-details">
+      <p>将强制结束当前 Windows 登录会话中属于你的普通 Codex 进程和共享后台服务。正在执行的任务会中断，未保存的内容可能丢失。</p>
+      <p>保留使用 <code>--no-daemon</code> 启动的独立会话。切换账号后，请重新打开 Codex。</p>
+    </div>
+    <div class="actions"><button id="stop-cancel" autofocus>取消</button><button class="primary" id="stop-confirm">确认结束</button></div>
+  </dialog>
 </body>
 </html>

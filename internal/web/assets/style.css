@@ -143,6 +143,11 @@ body.cs-app {
 .cs-app .cs-account-toolbar button, .cs-app #account-undo { border: 1px solid var(--line); border-radius: 5px; background: var(--card); padding: 6px 10px; font-size: 11px; white-space: nowrap; }
 .cs-app .cs-account-toolbar button:hover, .cs-app #account-undo:hover { background: var(--pill-hover); }
 .cs-app .cs-account-toolbar .primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.cs-app .cs-account-toolbar #stop-codex { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
+.cs-app .cs-account-toolbar #stop-codex:hover { background: var(--red-soft); }
+.cs-app #stop-confirm { background: #ba3434; color: white; }
+.cs-app #stop-confirm:hover { background: #a32222; }
+.cs-app .cs-account-toolbar, .cs-app .cs-account-toolbar > .actions { flex-wrap: wrap; }
 .cs-current-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card-2); }
 .cs-current-identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .cs-account-label { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--ctl-fg); white-space: nowrap; }

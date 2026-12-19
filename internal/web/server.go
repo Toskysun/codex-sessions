@@ -77,6 +77,24 @@ func (s *Server) Handler() http.Handler {
 		}
 		reply(w, out)
 	})
+	mux.HandleFunc("POST /api/codex/stop", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Confirm bool `json:"confirm"`
+		}
+		if !decode(w, r, &body) {
+			return
+		}
+		if !body.Confirm {
+			problem(w, 400, "请先确认结束 Codex 进程")
+			return
+		}
+		result, err := stopCodex(r.Context())
+		if err != nil {
+			problem(w, 500, err.Error())
+			return
+		}
+		reply(w, result)
+	})
 	mux.HandleFunc("POST /api/resume", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			ID       string `json:"id"`
