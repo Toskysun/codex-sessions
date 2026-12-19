@@ -1,0 +1,1 @@
+Reviewed authenticated route, restricted IDs, literal directory handling and preview changes. Replaced direct console creation with Start-Process for interactive handles. Go tests and four UI suites passed. PowerShell test stubs Start-Process and Codex, checks marker and arguments. No live session resumed.

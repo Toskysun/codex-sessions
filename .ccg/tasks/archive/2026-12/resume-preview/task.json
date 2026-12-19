@@ -1,0 +1,12 @@
+{
+  "domain": "desktop",
+  "createdAt": "2026-12-19T06:00:26.355136Z",
+  "currentPhase": "completed",
+  "id": "resume-preview",
+  "branch": "main",
+  "title": "会话预览复制与直达",
+  "status": "completed",
+  "nextAction": "Archived",
+  "risk": "high",
+  "complexity": "L"
+}
