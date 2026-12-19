@@ -1,0 +1,1 @@
+Reviewed authenticated confirmation-only endpoint, owner/session filters, handle and creation time, independent ancestry, no command-line leakage. Live dry run: 3 eligible, 1 protected, 0 stopped. Termination exercised only on isolated temporary process with unique name and PID. Go and 4 UI suites passed.

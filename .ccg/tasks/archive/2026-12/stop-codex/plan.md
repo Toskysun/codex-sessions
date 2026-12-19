@@ -1,0 +1,1 @@
+1. Test filters and confirmation. 2. Embed Windows process helper and expose authenticated POST. 3. Wire account controls and result. 4. Test with simulated processes, read-only inventory and UI mocks. Review and archive.

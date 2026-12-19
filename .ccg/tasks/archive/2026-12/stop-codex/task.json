@@ -1,0 +1,12 @@
+{
+  "title": "结束非独立 Codex 进程",
+  "branch": "main",
+  "domain": "desktop",
+  "nextAction": "Archived",
+  "risk": "high",
+  "id": "stop-codex",
+  "complexity": "L",
+  "currentPhase": "completed",
+  "status": "completed",
+  "createdAt": "2026-12-19T06:29:06.5244552Z"
+}
