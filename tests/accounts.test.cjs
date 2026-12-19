@@ -45,8 +45,12 @@ test('account batch import, rename, switch, undo and credential privacy',async()
   await page.locator('.cs-account-row').filter({has:page.getByText('Spare',{exact:true})}).getByRole('button',{name:'删除',exact:true}).click();
   await page.waitForFunction(()=>document.querySelectorAll('.cs-account-row').length===2);
   const sealed=fs.readFileSync(path.join(data,'accounts.vault'));assert.ok(!sealed.includes(Buffer.from('SECRET_')));assert.ok(!sealed.includes(Buffer.from('work@example.test')));
-  await page.locator('#status').click();await page.screenshot({path:'dist/accounts-preview.png',fullPage:true});
+  await page.locator('#notice-close').click();
+  assert.equal(await page.locator('#status').isHidden(),true);
+  await page.screenshot({path:'dist/accounts-preview.png',fullPage:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
  } finally {if(browser)await browser.close();child.kill();}
 });
+  assert.match(await page.locator('#status').innerText(), /账号已切换/);
+  await page.locator('#status').waitFor({state:'hidden',timeout:6500});

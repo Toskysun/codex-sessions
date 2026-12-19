@@ -272,7 +272,7 @@ async function accountAction(action, body = {}) {
   try {
     await api('accounts/' + action, body);
     const messages = { switch: '账号已切换。请重新打开 Codex 以读取新账号。', undo: '已恢复切换前的 auth.json。请重新打开 Codex。', 'save-current': '当前账号已保存。', rename: '账号已重命名。', delete: '已从账号库移除保存的副本。' };
-    notice(messages[action]); await loadAccounts(false);
+    notice(messages[action], 'success'); await loadAccounts(false);
     if (action === 'save-current' && accountState?.current?.id) enqueueAccountRefresh([accountState.current.id]);
   } catch (error) { notice(error.message); }
   finally { accountBusy = false; drawAccounts(); drainAccountRefresh(); }
@@ -305,7 +305,7 @@ $('account-files').onchange = async () => {
     const data = await response.json(); if (!response.ok) throw Error(data.error || '导入失败');
     const counts = { imported: 0, updated: 0, skipped: 0, failed: 0 };
     for (const result of data.results) counts[result.status]++;
-    notice('导入完成：新增 ' + counts.imported + ' · 更新 ' + counts.updated + ' · 重复 ' + counts.skipped + ' · 失败 ' + counts.failed + data.results.filter(r => r.error).map(r => '\n' + r.name + ': ' + r.error).join(''));
+    notice('导入完成：新增 ' + counts.imported + ' · 更新 ' + counts.updated + ' · 重复 ' + counts.skipped + ' · 失败 ' + counts.failed + data.results.filter(r => r.error).map(r => '\n' + r.name + ': ' + r.error).join(''), counts.failed ? 'info' : 'success');
     await loadAccounts(false);
     enqueueAccountRefresh(data.results.filter(r => r.status === 'imported' || r.status === 'updated').map(r => r.id));
   } catch (error) { notice(error.message); }

@@ -76,7 +76,11 @@
     </main>
     <footer id="conversion-bar"><div class="cs-selection"><span class="cs-selection-dot"></span><strong id="selected">已选 0 条</strong><span class="cs-footer-note">仅转换所选会话</span></div><div class="actions"><label for="target">目标 provider</label><select id="target" aria-label="目标 provider"><option value="openai">openai</option><option value="custom" selected>custom</option></select><button id="convert" class="primary" disabled>转换所选 <span>→</span></button></div></footer>
   </div>
-  <aside id="status" role="status" hidden></aside>
+  <aside id="status" hidden>
+    <span id="notice-icon" aria-hidden="true"></span>
+    <div id="notice-text" role="status" aria-atomic="true"></div>
+    <button id="notice-close" aria-label="关闭提示" title="关闭提示"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+  </aside>
   <dialog id="confirm"><div class="cs-dialog-mark" aria-hidden="true">⇄</div><h2>转换所选会话</h2><p id="confirm-text"></p><p class="muted">对话内容会保留，转换后可在目标 provider 中继续。请先关闭正在使用的会话；最近一分钟写入的文件会跳过。</p><div class="actions"><button id="cancel">取消</button><button id="proceed" class="primary">确认转换</button></div></dialog>
   <dialog id="account-rename-dialog"><h2>重命名账号</h2><label for="account-name">账号名称</label><input id="account-name" maxlength="80" autocomplete="off"><div class="actions"><button id="account-rename-cancel">取消</button><button id="account-rename-save" class="primary">保存</button></div></dialog>
 </body>

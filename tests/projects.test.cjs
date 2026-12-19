@@ -138,7 +138,7 @@ test('project browsing groups full paths and scopes previews, filters, selection
     await page.locator('#search').fill('');
     await page.locator('#list .session').first().click();
     await page.getByText('会话内容 · project-a-later', { exact: true }).waitFor();
-    if (await page.locator('#status').isVisible()) await page.locator('#status').click();
+    if (await page.locator('#status').isVisible()) await page.locator('#notice-close').click();
     await page.screenshot({ path: 'dist/project-sessions-preview.png' });
     for (const width of [960, 800, 390]) {
       await page.setViewportSize({ width, height: 844 });

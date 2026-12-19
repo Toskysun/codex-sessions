@@ -38,7 +38,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await page.getByRole('button',{name:'切换到此账号',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#account-current').textContent==='Native');
   assert.equal(JSON.parse(fs.readFileSync(path.join(home,'auth.json'),'utf8')).OPENAI_API_KEY,'NATIVE_TEST_KEY');
-  await page.locator('#status').click();
+  if (await page.locator('#status').isVisible()) await page.locator('#notice-close').click();
   await page.screenshot({path:'dist/accounts-desktop-preview.png'});
   console.log('NATIVE_ACCOUNTS_OK');
   const closer=spawn('powershell',['-NoProfile','-Command',`$p=Get-Process -Id ${child.pid};for($i=0;$i -lt 30 -and $p.MainWindowHandle -eq 0;$i++){Start-Sleep -Milliseconds 200;$p.Refresh()};if(-not $p.CloseMainWindow()){exit 2}`],{windowsHide:true});

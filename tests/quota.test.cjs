@@ -155,7 +155,7 @@ test('account quota windows, startup refresh, opt-in ten-minute polling, failure
     assert.equal(await page.locator('.cs-account-row').count(), 1);
     await page.locator('#account-filter').selectOption('');
     assert.equal(await page.locator('#account-auto-refresh').isChecked(), false);
-    if (await page.locator('#status').isVisible()) await page.locator('#status').click();
+    if (await page.locator('#status').isVisible()) await page.locator('#notice-close').click();
     await page.setViewportSize({ width: 1180, height: 760 });
     assert.equal(await page.locator('#account-import').isEnabled(), true);
     await page.screenshot({ path: 'dist/accounts-quota-preview.png', fullPage: true, animations: 'disabled' });

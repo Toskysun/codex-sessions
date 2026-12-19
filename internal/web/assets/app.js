@@ -25,7 +25,22 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-function notice(text) { $('status').hidden = false; $('status').textContent = text; }
+let noticeTimer;
+function dismissNotice() {
+  clearTimeout(noticeTimer);
+  $('status').hidden = true;
+}
+function notice(text, kind = 'error') {
+  clearTimeout(noticeTimer);
+  const box = $('status');
+  box.dataset.kind = kind;
+  $('notice-icon').textContent = { success: '✓', error: '!', progress: '…', info: 'i' }[kind];
+  $('notice-text').textContent = text;
+  $('notice-close').hidden = kind === 'progress';
+  box.hidden = false;
+  if (kind === 'success') noticeTimer = setTimeout(dismissNotice, 3500);
+  else if (kind === 'error' && !text.includes('\n')) noticeTimer = setTimeout(dismissNotice, 9000);
+}
 function renderScanWarnings() {
   $('scan-warnings').hidden = !scanWarnings.length || currentPage === 'accounts';
   $('scan-warning-summary').textContent = `扫描提示（${scanWarnings.length}）：部分文件暂未识别，点击查看`;
@@ -229,6 +244,7 @@ async function preview(id) {
       };
       independent.onchange();
       copy.onclick = async () => {
+        const text = command();
         try {
           await navigator.clipboard.writeText(text);
           if (version === previewVersion && text === command()) label.textContent = '已复制';
@@ -244,7 +260,6 @@ async function preview(id) {
         catch (error) { notice(error.message); }
         finally { if (version === previewVersion) open.disabled = false; }
       };
-        const text = command();
       $('resume-actions').hidden = false;
     }
     for (const m of data.messages) {
@@ -305,7 +320,8 @@ async function run(path, body) {
       const counts = { success: 0, skipped: 0, failed: 0 };
       for (const result of state.results) counts[result.status] = (counts[result.status] || 0) + 1;
       notice(`${state.done ? '已完成' : '处理中'} ${state.results.length} / ${state.total}\n成功 ${counts.success} · 跳过 ${counts.skipped} · 失败 ${counts.failed}`
-        + state.results.filter(r => r.error).map(r => '\n' + r.id + ': ' + r.error).join(''));
+        + state.results.filter(r => r.error).map(r => '\n' + r.id + ': ' + r.error).join(''),
+        !state.done ? 'progress' : counts.failed || counts.skipped ? 'info' : 'success');
       if (state.done) { for (const result of state.results) if (result.status === 'success') selected.delete(result.id); break; }
       await new Promise(resolve => setTimeout(resolve, 400));
     }
@@ -333,7 +349,7 @@ $('theme').onclick = () => {
   const theme = dark ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme; localStorage.setItem('theme', theme);
 };
-$('status').onclick = () => { if (!busy) $('status').hidden = true; };
+$('notice-close').onclick = dismissNotice;
 $('convert').onclick = () => {
   const to = $('target').value.trim();
   if (!/^[0-9A-Za-z_.-]{1,64}$/.test(to)) { notice('请选择目标 provider。'); return; }
