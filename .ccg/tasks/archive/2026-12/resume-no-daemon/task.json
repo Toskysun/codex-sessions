@@ -1,0 +1,12 @@
+{
+  "nextAction": "Archived",
+  "status": "completed",
+  "complexity": "L",
+  "id": "resume-no-daemon",
+  "currentPhase": "completed",
+  "risk": "high",
+  "branch": "main",
+  "createdAt": "2026-12-19T06:25:08.4025959Z",
+  "domain": "desktop",
+  "title": "独立恢复会话"
+}
