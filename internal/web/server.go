@@ -79,14 +79,15 @@ func (s *Server) Handler() http.Handler {
 	})
 	mux.HandleFunc("POST /api/resume", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			ID string `json:"id"`
+			ID       string `json:"id"`
+			NoDaemon bool   `json:"noDaemon"`
 		}
 		if !decode(w, r, &body) {
 			return
 		}
 		out, err := s.Store.Preview(r.Context(), body.ID)
 		if err == nil {
-			err = launchResume(s.Store.Home, out.Session.Cwd, out.Session.ID)
+			err = launchResume(s.Store.Home, out.Session.Cwd, out.Session.ID, body.NoDaemon)
 		}
 		if err != nil {
 			problem(w, 400, err.Error())

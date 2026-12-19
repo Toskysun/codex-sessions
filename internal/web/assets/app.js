@@ -220,26 +220,31 @@ async function preview(id) {
     $('preview').replaceChildren(head);
     if (/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id)) {
       const copy = $('resume-copy'), open = $('resume-open');
-      const command = 'codex resume ' + id;
-      copy.title = command;
+      const independent = $('resume-no-daemon');
+      const command = () => 'codex resume ' + (independent.checked ? '--no-daemon ' : '') + id;
       const label = copy.querySelector('span');
-      label.textContent = '复制';
+      independent.onchange = () => {
+        copy.title = command();
+        label.textContent = '复制';
+      };
+      independent.onchange();
       copy.onclick = async () => {
         try {
-          await navigator.clipboard.writeText(command);
-          if (version === previewVersion) label.textContent = '已复制';
+          await navigator.clipboard.writeText(text);
+          if (version === previewVersion && text === command()) label.textContent = '已复制';
         } catch {
-          notice('剪贴板不可用，请手动复制：\n' + command);
+          notice('剪贴板不可用，请手动复制：\n' + text);
         }
       };
       open.disabled = !data.session.cwd;
       open.title = open.disabled ? '未记录工作目录' : '在 PowerShell 7 中恢复会话：' + data.session.cwd;
       open.onclick = async () => {
         open.disabled = true;
-        try { await api('resume', { id }); }
+        try { await api('resume', independent.checked ? { id, noDaemon: true } : { id }); }
         catch (error) { notice(error.message); }
         finally { if (version === previewVersion) open.disabled = false; }
       };
+        const text = command();
       $('resume-actions').hidden = false;
     }
     for (const m of data.messages) {

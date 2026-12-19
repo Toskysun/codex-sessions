@@ -11,7 +11,7 @@ import (
 
 var resumeID = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]*$`)
 
-func resumeCommand(home, dir, id string) (*exec.Cmd, error) {
+func resumeCommand(home, dir, id string, noDaemon bool) (*exec.Cmd, error) {
 	if !resumeID.MatchString(id) {
 		return nil, errors.New("无效的会话 ID")
 	}
@@ -27,15 +27,18 @@ func resumeCommand(home, dir, id string) (*exec.Cmd, error) {
 	}
 	// Start-Process gives the interactive shell its own console and keyboard handles.
 	const start = `Start-Process -FilePath (Join-Path $PSHOME 'pwsh.exe') -WorkingDirectory $env:CODEX_RESUME_DIR -ErrorAction Stop`
-	const args = `-NoLogo -NoExit -Command Set-Location -LiteralPath $env:CODEX_RESUME_DIR -ErrorAction Stop; codex resume `
+	args := `-NoLogo -NoExit -Command Set-Location -LiteralPath $env:CODEX_RESUME_DIR -ErrorAction Stop; codex resume `
+	if noDaemon {
+		args += "--no-daemon "
+	}
 	cmd := exec.Command(shell, "-NoProfile", "-NonInteractive", "-Command", start+" -ArgumentList '"+args+id+"'")
 	cmd.Env = append(os.Environ(), "CODEX_HOME="+home, "CODEX_RESUME_DIR="+dir)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return cmd, nil
 }
 
-func launchResume(home, dir, id string) error {
-	cmd, err := resumeCommand(home, dir, id)
+func launchResume(home, dir, id string, noDaemon bool) error {
+	cmd, err := resumeCommand(home, dir, id, noDaemon)
 	if err != nil {
 		return err
 	}

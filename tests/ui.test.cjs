@@ -27,6 +27,12 @@ test('default empty selection, pagination, scoped selection, preview and continu
  const request=page.waitForRequest('**/api/resume');
  await page.click('#resume-open');
  assert.deepEqual((await request).postDataJSON(),{id:'session-124'});
+ await page.check('#resume-no-daemon');
+ await page.click('#resume-copy');
+ assert.equal(await page.evaluate(()=>window.copied),'codex resume --no-daemon session-124');
+ const independent=page.waitForRequest('**/api/resume');
+ await page.click('#resume-open');
+ assert.deepEqual((await independent).postDataJSON(),{id:'session-124',noDaemon:true});
  await page.locator('#convert').click();await page.locator('#proceed').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('已完成'));
  assert.match(fs.readFileSync(path.join(home,'sessions','124.jsonl'),'utf8'),/"model_provider":"custom"/);assert.match(fs.readFileSync(path.join(home,'sessions','0.jsonl'),'utf8'),/"model_provider":"openai"/);
  const continued=JSON.stringify({type:'response_item',payload:{type:'message',role:'assistant',content:[{text:'Continued after changing provider'}]}})+'\n';

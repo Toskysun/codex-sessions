@@ -14,18 +14,24 @@ func TestResumeCommand(t *testing.T) {
 	}
 	id := "01a2896b-e89c-71d2-a51d-b8ce50b8d65e"
 	for _, bad := range []string{"", "-x", "a;exit", "a\nb"} {
-		if _, err := resumeCommand(dir, dir, bad); err == nil {
+		if _, err := resumeCommand(dir, dir, bad, true); err == nil {
 			t.Fatal(bad)
 		}
 	}
-	if _, err := resumeCommand(dir, filepath.Join(dir, "missing"), id); err == nil {
+	if _, err := resumeCommand(dir, filepath.Join(dir, "missing"), id, false); err == nil {
 		t.Fatal("missing directory accepted")
 	}
-	cmd, err := resumeCommand(dir, dir, id)
+	checkResume(t, dir, id, false, "resume "+id)
+	checkResume(t, dir, id, true, "resume --no-daemon "+id)
+}
+
+func checkResume(t *testing.T, dir, id string, noDaemon bool, want string) {
+	t.Helper()
+	cmd, err := resumeCommand(dir, dir, id, noDaemon)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !cmd.SysProcAttr.HideWindow || !strings.HasSuffix(strings.Join(cmd.Args, " "), "codex resume "+id+"'") {
+	if !cmd.SysProcAttr.HideWindow || !strings.HasSuffix(strings.Join(cmd.Args, " "), "codex "+want+"'") {
 		t.Fatal(cmd.Args)
 	}
 	// Check the PowerShell arguments without opening a window or resuming a real session.
@@ -39,7 +45,7 @@ func TestResumeCommand(t *testing.T) {
 		Invoke-Expression ($ArgumentList -split '-Command ',2)[1]
 	}; ` + cmd.Args[last]
 	out, err := cmd.CombinedOutput()
-	if err != nil || strings.TrimSpace(string(out)) != "resume "+id {
+	if err != nil || strings.TrimSpace(string(out)) != want {
 		t.Fatalf("%v: %s", err, out)
 	}
 }
