@@ -1,0 +1,12 @@
+{
+  "currentPhase": "completed",
+  "branch": "main",
+  "createdAt": "2026-12-19T06:07:50.9181993Z",
+  "title": "突出预览按钮",
+  "risk": "low",
+  "domain": "frontend",
+  "status": "completed",
+  "nextAction": "Archived",
+  "complexity": "S",
+  "id": "highlight-resume"
+}
