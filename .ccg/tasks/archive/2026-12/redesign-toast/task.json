@@ -1,0 +1,12 @@
+{
+  "title": "通知自动消失",
+  "complexity": "L",
+  "branch": "main",
+  "status": "completed",
+  "risk": "medium",
+  "nextAction": "Archived",
+  "createdAt": "2026-12-19T06:26:39.9392793Z",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "id": "redesign-toast"
+}
